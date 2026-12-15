@@ -6,21 +6,22 @@ const crypto = require("crypto");
 const port = Number(process.env.PORT) || 3000;
 const dataFile = process.env.CITIZEN_DATA_FILE || path.join(__dirname, "server-data.json");
 const webRoot = path.join(__dirname, "www");
+const categories = new Set(["Accident", "Fighting", "Rioting", "Fire", "Robbery", "Other"]);
 let db = { users: [], incidents: [] };
 
 try {
   if (fs.existsSync(dataFile)) db = JSON.parse(fs.readFileSync(dataFile, "utf8"));
 } catch (error) {
   console.error("Could not load server data:", error.message);
+  throw error;
 }
 
 const sessions = new Map();
-const safeParse = (value, fallback) => {
-  try { return JSON.parse(value); } catch { return fallback; }
-};
 
 function saveDb() {
-  fs.writeFileSync(dataFile, JSON.stringify(db, null, 2));
+  const temporaryFile = `${dataFile}.tmp`;
+  fs.writeFileSync(temporaryFile, JSON.stringify(db, null, 2));
+  fs.renameSync(temporaryFile, dataFile);
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
@@ -49,14 +50,24 @@ function sendJson(response, status, body) {
 function readJson(request) {
   return new Promise((resolve, reject) => {
     let body = "";
+    let tooLarge = false;
     request.on("data", (chunk) => {
+      if (tooLarge) return;
       body += chunk;
       if (body.length > 8 * 1024 * 1024) {
-        reject(new Error("Request is too large"));
-        request.destroy();
+        tooLarge = true;
+        reject(new Error("Request is too large."));
       }
     });
-    request.on("end", () => resolve(body ? safeParse(body, null) : {}));
+    request.on("end", () => {
+      if (tooLarge) return;
+      if (!body) return resolve({});
+      try {
+        resolve(JSON.parse(body));
+      } catch {
+        reject(new Error("Request body must be valid JSON."));
+      }
+    });
   });
 }
 
@@ -85,8 +96,9 @@ const server = http.createServer(async (request, response) => {
       const name = String(body?.name || "").trim();
       const email = String(body?.email || "").trim().toLowerCase();
       const password = String(body?.password || "");
-      if (name.length < 2 || !email.includes("@") || password.length < 6) {
-        return sendJson(response, 400, { error: "Enter a name, valid email and a password of at least 6 characters." });
+      if (name.length < 2 || name.length > 80 || email.length > 254
+          || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6 || password.length > 128) {
+        return sendJson(response, 400, { error: "Enter a name (2-80 characters), valid email and a password of 6-128 characters." });
       }
       if (db.users.some((user) => user.email === email)) {
         return sendJson(response, 409, { error: "An account already exists for this email." });
@@ -144,8 +156,20 @@ const server = http.createServer(async (request, response) => {
       const category = String(body?.category || "").trim();
       const title = String(body?.title || "").trim();
       const description = String(body?.description || "").trim();
-      if (!category || !title || !description) {
-        return sendJson(response, 400, { error: "Category, title and description are required." });
+      const image = body?.image == null ? "" : body.image;
+      const latitude = body?.latitude == null || body.latitude === "" ? null : Number(body.latitude);
+      const longitude = body?.longitude == null || body.longitude === "" ? null : Number(body.longitude);
+      if (!categories.has(category) || title.length < 1 || title.length > 120 || description.length < 1 || description.length > 2000) {
+        return sendJson(response, 400, { error: "Choose a valid category, a title (1-120 characters) and a description (1-2000 characters)." });
+      }
+      if ((latitude === null) !== (longitude === null)
+          || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90))
+          || (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+        return sendJson(response, 400, { error: "Provide both valid latitude and longitude coordinates, or leave both empty." });
+      }
+      if (typeof image !== "string" || image.length > 3 * 1024 * 1024
+          || (image && !/^data:image\/(?:jpeg|png|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))) {
+        return sendJson(response, 400, { error: "The picture must be a supported image smaller than 2 MB." });
       }
       const incident = {
         id: crypto.randomUUID(),
@@ -154,9 +178,9 @@ const server = http.createServer(async (request, response) => {
         category,
         title,
         description,
-        image: String(body?.image || "").slice(0, 3 * 1024 * 1024),
-        latitude: body?.latitude ?? null,
-        longitude: body?.longitude ?? null,
+        image,
+        latitude,
+        longitude,
         createdAt: new Date().toISOString()
       };
       db.incidents.unshift(incident);
@@ -176,9 +200,15 @@ const server = http.createServer(async (request, response) => {
     return sendJson(response, 200, { incidents });
   }
 
+  if (url.pathname === "/cordova.js" && request.method === "GET") {
+    response.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
+    return response.end("");
+  }
+
   const relativePath = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
   const filePath = path.resolve(webRoot, relativePath);
-  if (!filePath.startsWith(webRoot)) return sendJson(response, 403, { error: "Forbidden" });
+  const pathFromRoot = path.relative(webRoot, filePath);
+  if (pathFromRoot.startsWith("..") || path.isAbsolute(pathFromRoot)) return sendJson(response, 403, { error: "Forbidden" });
 
   fs.readFile(filePath, (error, content) => {
     if (error) return sendJson(response, 404, { error: "Not found" });

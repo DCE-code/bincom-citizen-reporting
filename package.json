@@ -2,7 +2,7 @@
   "name": "com.dce.citizenreporting",
   "displayName": "CitizenReporting",
   "version": "1.0.0",
-  "description": "A sample Apache Cordova application that responds to the deviceready event.",
+  "description": "Cross-platform app for reporting and browsing community incidents.",
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
@@ -16,11 +16,20 @@
   "author": "Apache Cordova Team",
   "license": "Apache-2.0",
   "devDependencies": {
+    "cordova": "^13.0.0",
     "cordova-android": "^15.1.0"
   },
   "cordova": {
     "platforms": [
       "android"
-    ]
+    ],
+    "plugins": {
+      "cordova-plugin-geolocation": {
+        "GPS_REQUIRED": "false"
+      }
+    }
+  },
+  "dependencies": {
+    "cordova-plugin-geolocation": "5.0.0"
   }
 }

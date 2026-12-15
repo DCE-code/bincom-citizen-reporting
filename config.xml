@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.dce.citizenreporting" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.dce.citizenreporting" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>CitizenReporting</name>
     <description>Report and browse incidents in your community.</description>
     <author email="bincomdevcenter@bincom.net" href="https://www.bincom.net/academy">Bincom Academy</author>
@@ -11,12 +11,8 @@
     <access origin="*" />
     <platform name="android">
         <resource-file src="res/xml/network_security_config.xml" target="app/src/main/res/xml/network_security_config.xml" />
-        <config-file target="AndroidManifest.xml" parent="/manifest">
-            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-        </config-file>
-        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+        <edit-config file="AndroidManifest.xml" target="/manifest/application" mode="merge">
             <application android:networkSecurityConfig="@xml/network_security_config" />
-        </config-file>
+        </edit-config>
     </platform>
 </widget>

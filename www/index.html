@@ -59,11 +59,11 @@
             </div>
             <form id="authForm">
                 <label id="nameLabel" for="authName" hidden>Full Name</label>
-                <input id="authName" type="text" autocomplete="name" placeholder="Full name" hidden />
+                <input id="authName" type="text" autocomplete="name" maxlength="80" placeholder="Full name" hidden />
                 <label for="authEmail">Email</label>
                 <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
                 <label for="authPassword">Password</label>
-                <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required />
+                <input id="authPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" required />
                 <button type="submit" id="authSubmit">Login</button>
                 <button type="button" id="authModeButton" class="text-button">Create an account</button>
             </form>
@@ -94,15 +94,16 @@
 
                 <label for="title">Incident Title</label>
 
-                <input type="text" id="title" placeholder="Example: Road accident" required />
+                <input type="text" id="title" maxlength="120" placeholder="Example: Road accident" required />
 
                 <label for="description">Description</label>
 
-                <textarea id="description" rows="5" placeholder="Describe what happened..." required></textarea>
+                <textarea id="description" rows="5" maxlength="2000" placeholder="Describe what happened..." required></textarea>
 
                 <label for="photo">Incident Picture</label>
 
                 <input type="file" id="photo" accept="image/*" />
+                <p class="form-help">Optional. Choose or capture a picture smaller than 2 MB.</p>
 
                 <div class="location-box">
                     <div>

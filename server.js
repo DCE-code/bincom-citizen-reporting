@@ -4,7 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const port = Number(process.env.PORT) || 3000;
-const dataFile = path.join(__dirname, "server-data.json");
+const dataFile = process.env.CITIZEN_DATA_FILE || path.join(__dirname, "server-data.json");
 const webRoot = path.join(__dirname, "www");
 let db = { users: [], incidents: [] };
 

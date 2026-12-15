@@ -1,12 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="com.dce.citizenreporting" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>CitizenReporting</name>
-    <description>
-        A sample Apache Cordova application that responds to the deviceready event.
-    </description>
-    <author email="dev@cordova.apache.org" href="https://cordova.apache.org">
-        Apache Cordova Team
-    </author>
+    <description>Report and browse incidents in your community.</description>
+    <author email="bincomdevcenter@bincom.net" href="https://www.bincom.net/academy">Bincom Academy</author>
     <content src="index.html" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
@@ -14,9 +10,13 @@
     <allow-navigation href="https://*/*" />
     <access origin="*" />
     <platform name="android">
+        <resource-file src="res/xml/network_security_config.xml" target="app/src/main/res/xml/network_security_config.xml" />
         <config-file target="AndroidManifest.xml" parent="/manifest">
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+        </config-file>
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <application android:networkSecurityConfig="@xml/network_security_config" />
         </config-file>
     </platform>
 </widget>

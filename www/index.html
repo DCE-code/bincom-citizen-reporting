@@ -17,7 +17,10 @@
             <h1>Citizen Report</h1>
             <p>Report incidents in your community</p>
           </div>
-          <button id="authHeaderButton" class="header-button" type="button" onclick="showAuthScreen()">Login</button>
+          <div class="header-actions">
+            <button id="apiSettingsButton" class="header-button" type="button" onclick="showScreen('settingsScreen')">Server</button>
+            <button id="authHeaderButton" class="header-button" type="button" onclick="showAuthScreen()">Login</button>
+          </div>
         </div>
     </header>
 
@@ -131,6 +134,22 @@
                 </div>
             </div>
         </section>
+
+        <section id="settingsScreen" class="screen">
+            <div class="page-heading">
+                <button class="back-btn" type="button" onclick="showScreen('homeScreen')">← Back</button>
+                <h2>Server Connection</h2>
+                <p>Choose the API server used for reports and accounts. Use HTTPS for a deployed server. The default Android address works only in the emulator.</p>
+            </div>
+            <form id="apiSettingsForm">
+                <label for="apiBaseUrl">API server URL</label>
+                <input id="apiBaseUrl" type="url" inputmode="url" autocomplete="url" required placeholder="https://your-server.example.com" />
+                <p class="form-help">Examples: http://10.0.2.2:3000 (Android emulator) or your deployed HTTPS address.</p>
+                <button type="submit" id="apiSettingsSubmit">Save and Test Connection</button>
+                <button type="button" id="apiSettingsReset" class="text-button">Use Default Server</button>
+                <p id="apiSettingsStatus" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
     </main>
 
     <nav class="bottom-nav">
@@ -150,6 +169,7 @@
         </button>
     </nav>
 
+    <script src="cordova.js"></script>
     <script src="js/app.js"></script>
 </body>
 

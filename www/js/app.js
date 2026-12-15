@@ -98,6 +98,76 @@ function setupAuthForm() {
   });
 }
 
+function validateApiBase(value) {
+  let url;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new Error("Enter a valid server URL, including http:// or https://.");
+  }
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password
+      || (url.pathname !== "/" && url.pathname !== "") || url.search || url.hash) {
+    throw new Error("Use an http:// or https:// server URL without a path, query, or password.");
+  }
+  return url.origin;
+}
+
+function setupApiSettingsForm() {
+  const form = getElement("apiSettingsForm");
+  const input = getElement("apiBaseUrl");
+  const status = getElement("apiSettingsStatus");
+  const submit = getElement("apiSettingsSubmit");
+  input.value = getApiBase();
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "";
+    submit.disabled = true;
+    try {
+      const base = validateApiBase(input.value);
+      const previousBase = localStorage.getItem("citizenApiBase");
+      localStorage.setItem("citizenApiBase", base);
+      try {
+        const result = await api("/api/health");
+        if (!result.ok) throw new Error("The server returned an unexpected health response.");
+      } catch (error) {
+        if (previousBase === null) localStorage.removeItem("citizenApiBase");
+        else localStorage.setItem("citizenApiBase", previousBase);
+        throw error;
+      }
+
+      input.value = base;
+      localStorage.removeItem("citizenLastIncidentTime");
+      lastIncidentTime = "";
+      status.textContent = "Connected. This server is now saved on this device.";
+      loadIncidents();
+    } catch (error) {
+      status.textContent = `Connection failed: ${error.message}`;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  getElement("apiSettingsReset").addEventListener("click", async () => {
+    const previousBase = localStorage.getItem("citizenApiBase");
+    localStorage.removeItem("citizenApiBase");
+    status.textContent = "Checking the default server...";
+    try {
+      const result = await api("/api/health");
+      if (!result.ok) throw new Error("The default server returned an unexpected health response.");
+      input.value = getApiBase();
+      localStorage.removeItem("citizenLastIncidentTime");
+      lastIncidentTime = "";
+      status.textContent = "Connected to the default server.";
+      loadIncidents();
+    } catch (error) {
+      if (previousBase !== null) localStorage.setItem("citizenApiBase", previousBase);
+      input.value = getApiBase();
+      status.textContent = `Default server unavailable: ${error.message}`;
+    }
+  });
+}
+
 function logout() {
   authToken = "";
   currentUser = null;
@@ -300,6 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   setupAuthForm();
   setupIncidentForm();
+  setupApiSettingsForm();
   updateAuthHeader();
   renderCategoryFilters();
   setAuthMode("login");

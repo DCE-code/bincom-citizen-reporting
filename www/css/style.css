@@ -263,6 +263,23 @@ border: 1px solid rgba(255, 255, 255, 0.35);
 border-radius: 20px;
 }
 
+.header-actions {
+display: flex;
+gap: 8px;
+}
+
+.form-help,
+.form-status {
+margin-top: 10px;
+font-size: 13px;
+line-height: 1.5;
+color: var(--muted);
+}
+
+.form-status:empty {
+display: none;
+}
+
 .filters {
 display: flex;
 gap: 8px;

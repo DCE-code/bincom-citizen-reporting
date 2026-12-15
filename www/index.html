@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Citizen Report</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="header-row">
+          <div>
+            <h1>Citizen Report</h1>
+            <p>Report incidents in your community</p>
+          </div>
+          <button id="authHeaderButton" class="header-button" type="button" onclick="showAuthScreen()">Login</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="homeScreen" class="screen active">
+            <div class="hero">
+                <h2>Stay informed. Report responsibly.</h2>
+                <p>
+                    Help your community by reporting accidents, fighting, rioting and
+                    other incidents.
+                </p>
+
+                <button onclick="showScreen('reportScreen')">
+                    + Report an Incident
+                </button>
+            </div>
+
+            <div class="section-title">
+                <h2>Recent Incidents</h2>
+            </div>
+
+            <div class="filters" id="categoryFilters"></div>
+
+            <div id="incidentList">
+                <div class="empty-state">
+                    <p>No incidents reported yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="authScreen" class="screen">
+            <div class="page-heading">
+                <button class="back-btn" type="button" onclick="showScreen('homeScreen')">← Back</button>
+                <h2 id="authTitle">Login</h2>
+                <p id="authDescription">Sign in to report incidents and view your reports.</p>
+            </div>
+            <form id="authForm">
+                <label id="nameLabel" for="authName" hidden>Full Name</label>
+                <input id="authName" type="text" autocomplete="name" placeholder="Full name" hidden />
+                <label for="authEmail">Email</label>
+                <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+                <label for="authPassword">Password</label>
+                <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required />
+                <button type="submit" id="authSubmit">Login</button>
+                <button type="button" id="authModeButton" class="text-button">Create an account</button>
+            </form>
+        </section>
+
+        <section id="reportScreen" class="screen">
+            <div class="page-heading">
+                <button class="back-btn" onclick="showScreen('homeScreen')">
+                    ← Back
+                </button>
+
+                <h2>Report Incident</h2>
+                <p>Provide accurate information about the incident.</p>
+            </div>
+
+            <form id="incidentForm">
+                <label for="category">Incident Category</label>
+
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option value="Accident">Accident</option>
+                    <option value="Fighting">Fighting</option>
+                    <option value="Rioting">Rioting</option>
+                    <option value="Fire">Fire</option>
+                    <option value="Robbery">Robbery</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="title">Incident Title</label>
+
+                <input type="text" id="title" placeholder="Example: Road accident" required />
+
+                <label for="description">Description</label>
+
+                <textarea id="description" rows="5" placeholder="Describe what happened..." required></textarea>
+
+                <label for="photo">Incident Picture</label>
+
+                <input type="file" id="photo" accept="image/*" />
+
+                <div class="location-box">
+                    <div>
+                        <strong>Incident Location</strong>
+                        <p id="locationStatus">Location not captured</p>
+                    </div>
+
+                    <button type="button" class="secondary-btn" onclick="getLocation()">
+                        Get Location
+                    </button>
+                </div>
+
+                <input type="hidden" id="latitude" />
+                <input type="hidden" id="longitude" />
+
+                <button type="submit">Submit Incident</button>
+            </form>
+        </section>
+
+        <section id="myReportsScreen" class="screen">
+            <div class="page-heading">
+                <h2>My Reports</h2>
+                <p>Incidents you have submitted.</p>
+            </div>
+
+            <div id="myReports">
+                <div class="empty-state">
+                    <p>You haven't submitted any reports.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <button onclick="showScreen('homeScreen')">
+            <span>🏠</span>
+            Home
+        </button>
+
+        <button onclick="showScreen('reportScreen')">
+            <span>➕</span>
+            Report
+        </button>
+
+        <button onclick="showScreen('myReportsScreen')">
+            <span>📋</span>
+            My Reports
+        </button>
+    </nav>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
